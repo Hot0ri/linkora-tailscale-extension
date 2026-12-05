@@ -18,7 +18,7 @@ cd "$ROOT/go/tsnetbridge"
 go get -tool golang.org/x/mobile/cmd/gobind
 go mod tidy
 gomobile bind \
-  -target=android/arm64,android/arm \
+  -target=android/arm64 \
   -androidapi 26 \
   -o "$ROOT/app/libs/tsnetbridge.aar" \
   .
