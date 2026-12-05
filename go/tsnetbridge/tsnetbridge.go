@@ -7,10 +7,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -44,10 +48,52 @@ func encode(r result) string {
 	return string(b)
 }
 
+var authKeyPattern = regexp.MustCompile(`tskey-[A-Za-z0-9._-]+`)
+
+// redact removes anything that looks like a Tailscale auth key from logs.
+func redact(s string) string {
+	return authKeyPattern.ReplaceAllString(s, "tskey-[redacted]")
+}
+
+func tsnetLogf(format string, args ...any) {
+	// Android logcat captures Go stderr from the app process.
+	log.Printf("tsnet: %s", redact(fmt.Sprintf(format, args...)))
+}
+
+// prepareAndroidEnv gives tsnet/logtail the writable directories Android
+// apps do not get by default (no HOME, no /tmp). Without this, startup can
+// die with "no safe place found to store log state".
+func prepareAndroidEnv(stateDir string) error {
+	logsDir := filepath.Join(stateDir, "logs")
+	tmpDir := filepath.Join(stateDir, "tmp")
+	for _, dir := range []string{stateDir, logsDir, tmpDir} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return fmt.Errorf("create %s: %w", dir, err)
+		}
+	}
+	home := filepath.Dir(stateDir)
+	for key, value := range map[string]string{
+		"HOME":            home,
+		"TMPDIR":          tmpDir,
+		"XDG_CACHE_HOME":  filepath.Join(home, "cache"),
+		"TS_LOGS_DIR":     logsDir,
+		"TS_NO_LOGS_NO_SUPPORT": "1",
+	} {
+		if os.Getenv(key) == "" {
+			_ = os.Setenv(key, value)
+		}
+	}
+	_ = os.MkdirAll(filepath.Join(home, "cache"), 0o700)
+	return nil
+}
+
 // Start joins the tailnet. localPort=0 means connect only; a positive port
 // also listens on tailnet TCP :80 and forwards to 127.0.0.1:localPort.
 // The auth key is used only to start tsnet; persistent node state lives in
 // stateDir inside the Android app's private files directory.
+// Start only reports connected/exposed after tsnet reaches BackendState
+// Running; NeedsLogin/AuthURL and other states are returned as errors
+// instead of a false-positive hostname.
 func (b *Bridge) Start(authKey string, hostname string, stateDir string, localPort int64) (string, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -56,41 +102,65 @@ func (b *Bridge) Start(authKey string, hostname string, stateDir string, localPo
 	if strings.TrimSpace(hostname) == "" {
 		hostname = "linkora-phone"
 	}
+	if strings.TrimSpace(stateDir) == "" {
+		b.status = "error"
+		return "", fmt.Errorf("tsnet state directory is empty")
+	}
+	if err := prepareAndroidEnv(stateDir); err != nil {
+		b.status = "error"
+		return "", err
+	}
 	srv := &tsnet.Server{
 		Hostname:  hostname,
 		AuthKey:   strings.TrimSpace(authKey),
 		Dir:       stateDir,
 		Ephemeral: false,
+		Logf:      tsnetLogf,
+		UserLogf:  tsnetLogf,
 	}
 	b.server = srv
 	b.status = "connecting"
-	if err := srv.Start(); err != nil {
-		b.status = "error"
-		return "", fmt.Errorf("tsnet start: %w", err)
-	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 	defer cancel()
-	lc, err := srv.LocalClient()
+	status, err := srv.Up(ctx)
 	if err != nil {
 		b.status = "error"
-		return "", fmt.Errorf("tsnet local client: %w", err)
+		state := ""
+		if status != nil {
+			state = status.BackendState
+		}
+		return "", fmt.Errorf("tsnet up (state=%q): %s", state, redact(err.Error()))
 	}
-	status, err := lc.Status(ctx)
-	if err != nil {
+	if status == nil || status.BackendState != "Running" {
 		b.status = "error"
-		return "", fmt.Errorf("tsnet status: %w", err)
+		state := "unknown"
+		auth := false
+		if status != nil {
+			state = status.BackendState
+			auth = status.AuthURL != ""
+		}
+		return "", fmt.Errorf("tsnet not running: backend state %q, auth URL present: %v (check auth key / machine approval)", state, auth)
 	}
 	dnsName := ""
 	if status.Self != nil {
 		dnsName = strings.TrimSuffix(status.Self.DNSName, ".")
 	}
 	if dnsName == "" {
-		dnsName = hostname
+		// Running without a DNS name: fall back to the tailnet IP so the
+		// reported URL is still real, never the unverified requested name.
+		if len(status.TailscaleIPs) > 0 {
+			dnsName = status.TailscaleIPs[0].String()
+		} else {
+			b.status = "error"
+			return "", fmt.Errorf("tsnet running but no DNS name or tailnet IP reported")
+		}
 	}
 	b.hostname = dnsName
 	b.status = "connected"
 	b.url = ""
+	message := fmt.Sprintf("Tailnet IP: %v", status.TailscaleIPs)
+	tsnetLogf("up: hostname=%s %s", dnsName, message)
 
 	if localPort > 0 {
 		if localPort > 65535 {
@@ -100,7 +170,7 @@ func (b *Bridge) Start(authKey string, hostname string, stateDir string, localPo
 		ln, err := srv.Listen("tcp", ":80")
 		if err != nil {
 			b.status = "error"
-			return "", fmt.Errorf("tsnet listen :80: %w", err)
+			return "", fmt.Errorf("tsnet listen :80: %s", redact(err.Error()))
 		}
 		target, _ := url.Parse(fmt.Sprintf("http://127.0.0.1:%d", localPort))
 		proxy := httputil.NewSingleHostReverseProxy(target)
@@ -109,14 +179,19 @@ func (b *Bridge) Start(authKey string, hostname string, stateDir string, localPo
 			originalDirector(r)
 			r.Host = target.Host
 		}
+		proxy.ErrorLog = log.New(log.Writer(), "tsnet-proxy: ", log.LstdFlags)
 		b.listener = ln
 		b.httpSrv = &http.Server{Handler: proxy}
 		b.url = "http://" + dnsName + "/"
 		b.status = "exposed"
-		go func() { _ = b.httpSrv.Serve(ln) }()
+		go func() {
+			if err := b.httpSrv.Serve(ln); err != nil && err != http.ErrServerClosed {
+				tsnetLogf("serve tailnet :80: %v", err)
+			}
+		}()
 	}
 
-	return encode(result{Status: b.status, Hostname: b.hostname, URL: b.url}), nil
+	return encode(result{Status: b.status, Hostname: b.hostname, URL: b.url, Message: message}), nil
 }
 
 func (b *Bridge) Stop() (string, error) {

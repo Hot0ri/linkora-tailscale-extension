@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ts_background">#FFF8F9FA</color>
+    <color name="ts_on_background">#FF1A1C1E</color>
+    <color name="ts_surface">#FFFFFFFF</color>
+    <color name="ts_surface_variant">#FFF1F3F5</color>
+    <color name="ts_on_surface">#FF1A1C1E</color>
+    <color name="ts_on_surface_variant">#FF44474A</color>
+    <color name="ts_outline">#FFC4C7CA</color>
+    <color name="ts_primary">#FF0B57D0</color>
+    <color name="ts_error">#FFB3261E</color>
+    <color name="ts_on_primary">#FFFFFFFF</color>
+</resources>

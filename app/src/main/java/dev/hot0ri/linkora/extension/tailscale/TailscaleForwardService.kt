@@ -10,6 +10,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
+import android.util.Log
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -38,12 +40,23 @@ class TailscaleForwardService : Service() {
         }
     }
 
+    private var wakeLock: PowerManager.WakeLock? = null
+
     private fun runTsnet(expose: Boolean) {
         val state = TailscaleState.snapshot(this)
         try {
+            wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hot0ri:tailscale-forward")
+                .apply { setReferenceCounted(false); acquire(6 * 60 * 60 * 1000L) }
+            val authKey = TailscaleState.authKey(this)
+            val stateDirFile = File(filesDir, "tsnet")
+            val hasNodeState = stateDirFile.listFiles()?.any { it.length() > 0 } == true
+            if (authKey.isBlank() && !hasNodeState) {
+                throw IllegalStateException("No saved Tailscale auth key. Paste a tskey-auth key in the extension screen, then Connect.")
+            }
             val stateDir = File(filesDir, "tsnet").apply { mkdirs() }.absolutePath
             val result = TsnetBridge.start(
-                authKey = TailscaleState.authKey(this),
+                authKey = authKey,
                 hostname = state.deviceHostname,
                 stateDir = stateDir,
                 localPort = if (expose) state.localPort else 0,
@@ -63,6 +76,8 @@ class TailscaleForwardService : Service() {
                 }
             )
         } catch (e: Exception) {
+            Log.e("tailscale-extension", "tsnet failed", e)
+            wakeLock?.let { if (it.isHeld) it.release() }
             TailscaleState.update(this, "error", message = e.message ?: e.javaClass.simpleName)
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()

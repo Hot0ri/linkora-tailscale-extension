@@ -23,6 +23,6 @@
   "summary": "Expose a Linkora project privately over Tailscale",
   "trust": "community",
   "type": "extension",
-  "version": "0.2.1",
-  "versionCode": 3
+  "version": "0.2.2",
+  "versionCode": 4
 }

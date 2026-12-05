@@ -7,7 +7,7 @@ User flow: Linkora project -> Publish/Extensions -> Tailscale -> Select project 
 Features:
 
 - discovery through `top.linkora.extension.v2.BIND` without a package allowlist;
-- extension screen with Connect, project selection, Expose, and Stop;
+- extension screen with a single Connect -> Select project -> Expose / Stop flow, status card, and copy-URL action;
 - tsnet userspace forwarding (no Android VPN service) from the tailnet to a localhost project port;
 - Tailscale hostname and connection status returned through the extension API wire fields;
 - auth key entered only in the extension UI and stored encrypted in extension-private storage;
@@ -59,6 +59,23 @@ keystore (`~/.android/debug.keystore` by default, override with
 `createRuntimeRequest()`, and logs `LINKORA_SMOKE_PASS` only if the
 descriptor and required capability match. It is a host-signer harness, not
 Linkora Core itself; driving the Linkora UI still requires an unlocked phone.
+
+## Android tsnet workaround
+
+Android 10+ denies untrusted apps `NETLINK_ROUTE` bind (b/155595000), so
+Go's `net.Interfaces()` fails inside tsnet's netmon with
+`route ip+net: netlinkrib: permission denied` and the node never joins.
+`go/tsnetbridge/android_interfaces.go` registers a
+`netmon.RegisterInterfaceGetter` backed by bionic `getifaddrs()` (ioctl
+path, allowed for untrusted apps) before tsnet starts, with a synthetic
+loopback/default-route fallback. No VpnService is needed for userspace
+`tsnet.Server.Listen` expose. The bridge also sets app-private
+HOME/TMPDIR/TS_LOGS_DIR, logs redacted tsnet output to logcat, and only
+reports connected/exposed after `srv.Up()` reaches BackendState Running.
+
+Live-verified on TECNO LG7n (Android 12): node reached Running, exposed
+`http://linkora-phone.tail79c160.ts.net/`, and a tailnet peer fetched the
+local project through both the MagicDNS name and the 100.x address.
 
 ## Repository layout
 
