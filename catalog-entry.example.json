@@ -1,22 +1,22 @@
 {
-  "id": "community.sample.runtime-client",
-  "name": "Sample Runtime Client Extension",
+  "id": "community.hot0ri.tailscale",
+  "name": "Linkora Tailscale Extension",
   "type": "extension",
-  "publisher": "Your name",
+  "publisher": "Hot0ri",
   "trust": "unverified",
   "version": "0.1.0",
   "versionCode": 1,
   "contractVersion": 2,
   "minSdk": 26,
   "architectures": ["arm64-v8a"],
-  "capabilities": ["sample.runtime-client"],
+  "capabilities": ["tailscale.http.expose"],
   "dependencies": ["sample.http.execute"],
-  "summary": "Minimal runtime-brokering extension",
-  "description": "Replace this description and every sample identity before submitting a release.",
+  "summary": "Expose a Linkora project privately over Tailscale",
+  "description": "Community Tailscale extension for Linkora. First step: identity and discovery only; tsnet forwarding is next.",
   "featured": false,
   "published": false,
   "source": {
-    "repository": "https://github.com/YOUR_ACCOUNT/YOUR_REPOSITORY",
+    "repository": "https://github.com/Hot0ri/linkora-tailscale-extension",
     "license": "MIT"
   }
 }

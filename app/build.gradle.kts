@@ -1,9 +1,9 @@
 plugins { id("com.android.application") }
 android {
-    namespace = "dev.example.linkora.extension.sample"
+    namespace = "dev.hot0ri.linkora.extension.tailscale"
     compileSdk = 37
     defaultConfig {
-        applicationId = "dev.example.linkora.extension.sample"
+        applicationId = "dev.hot0ri.linkora.extension.tailscale"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

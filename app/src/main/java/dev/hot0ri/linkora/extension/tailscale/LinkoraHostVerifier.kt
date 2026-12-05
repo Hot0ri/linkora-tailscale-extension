@@ -1,4 +1,4 @@
-package dev.example.linkora.extension.sample
+package dev.hot0ri.linkora.extension.tailscale
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
