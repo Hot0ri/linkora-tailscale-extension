@@ -12,16 +12,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <service android:name=".SampleExtensionService" android:enabled="true" android:exported="true">
+        <service android:name=".TailscaleExtensionService" android:enabled="true" android:exported="true">
             <intent-filter>
                 <action android:name="top.linkora.extension.v2.BIND" />
             </intent-filter>
-            <meta-data android:name="top.linkora.provider.ID" android:value="community.sample.runtime-client" />
-            <meta-data android:name="top.linkora.provider.NAME" android:value="Sample Runtime Client Extension" />
+            <meta-data android:name="top.linkora.provider.ID" android:value="community.hot0ri.tailscale" />
+            <meta-data android:name="top.linkora.provider.NAME" android:value="Linkora Tailscale Extension" />
             <meta-data android:name="top.linkora.provider.VERSION" android:value="0.1.0" />
             <meta-data android:name="top.linkora.provider.PROTOCOL_MIN" android:value="2" />
             <meta-data android:name="top.linkora.provider.PROTOCOL_MAX" android:value="2" />
-            <meta-data android:name="top.linkora.provider.PROVIDES" android:value="sample.runtime-client" />
+            <meta-data android:name="top.linkora.provider.PROVIDES" android:value="tailscale.http.expose" />
             <meta-data android:name="top.linkora.provider.REQUIRES" android:value="sample.http.execute" />
         </service>
     </application>
