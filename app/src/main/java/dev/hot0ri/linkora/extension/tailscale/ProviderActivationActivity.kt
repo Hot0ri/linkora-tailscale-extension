@@ -1,14 +1,16 @@
 package dev.hot0ri.linkora.extension.tailscale
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 
+/** Activation entry point kept for Linkora; opens the extension screen. No launcher icon. */
 class ProviderActivationActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Toast.makeText(this, "Tailscale extension enabled for Linkora", Toast.LENGTH_LONG).show()
+        startActivity(Intent(this, TailscaleActivity::class.java).apply {
+            putExtras(intent)
+        })
         finish()
     }
 }
-

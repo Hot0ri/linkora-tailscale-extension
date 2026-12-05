@@ -1,23 +1,29 @@
 {
-  "id": "community.hot0ri.tailscale",
-  "name": "Linkora Tailscale Extension",
-  "type": "extension",
-  "publisher": "Hot0ri",
-  "trust": "unverified",
-  "version": "0.1.0",
-  "versionCode": 1,
-  "contractVersion": 2,
-  "minSdk": 26,
-  "architectures": ["arm64-v8a"],
-  "capabilities": ["tailscale.http.expose"],
-  "dependencies": ["sample.http.execute"],
-  "summary": "Expose a Linkora project privately over Tailscale",
-  "description": "Community Tailscale extension for Linkora. First step: identity and discovery only; tsnet forwarding is next.",
-  "featured": false,
-  "published": false,
-  "source": {
-    "repository": "https://github.com/Hot0ri/linkora-tailscale-extension",
-    "license": "MIT"
-  }
+    "architectures": [
+        "arm64-v8a",
+        "armeabi-v7a"
+    ],
+    "capabilities": [
+        "tailscale.http.expose"
+    ],
+    "contractVersion": 2,
+    "dependencies": [
+        "sample.http.execute"
+    ],
+    "description": "Community Tailscale extension for Linkora. Connect with a Tailscale auth key, select a project, and expose it privately to your tailnet with tsnet forwarding. Credentials stay in the extension private storage.",
+    "featured": false,
+    "id": "community.hot0ri.tailscale",
+    "minSdk": 26,
+    "name": "Linkora Tailscale Extension",
+    "published": false,
+    "publisher": "Hot0ri",
+    "source": {
+        "license": "MIT",
+        "repository": "https://github.com/Hot0ri/linkora-tailscale-extension"
+    },
+    "summary": "Expose a Linkora project privately over Tailscale",
+    "trust": "community",
+    "type": "extension",
+    "version": "0.2.0",
+    "versionCode": 2
 }
-
