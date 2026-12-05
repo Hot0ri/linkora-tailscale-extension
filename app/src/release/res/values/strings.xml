@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Linkora host signer pin for release builds.
+         Derived 2026-12-05 with apksigner from the installed production
+         package top.linkora.mobile v0.7.0 (versionCode 11) on the test phone.
+         Certificate DN: C=US, O=Android, CN=Android Debug.
+         top.linkora.mobile.pccontrolqa is signed with the same certificate.
+         Rotate this pin when Linkora ships with a production release signer. -->
+    <string name="linkora_host_signer_sha256" translatable="false">a892cfeaaf6c5e2cdf1f80d4d522af3364fb23985d5bf456400ad9aa1a2c8ea2</string>
+</resources>

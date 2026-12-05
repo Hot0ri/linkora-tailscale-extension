@@ -1,29 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application android:allowBackup="false" android:label="@string/app_name">
+        <!-- No MAIN/LAUNCHER intent-filter: production APK has no launcher icon.
+             Linkora launches this activity explicitly from Publish/Extensions. -->
+        <activity
+            android:name=".TailscaleActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="dev.hot0ri.linkora.extension.tailscale.OPEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".ProviderActivationActivity"
             android:excludeFromRecents="true"
             android:exported="true"
             android:noHistory="true"
-            android:theme="@android:style/Theme.NoDisplay">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <service android:name=".SampleExtensionService" android:enabled="true" android:exported="true">
+            android:theme="@android:style/Theme.NoDisplay" />
+        <service
+            android:name=".TailscaleForwardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started private Tailscale forwarding for a Linkora project" />
+        </service>
+        <service android:name=".TailscaleExtensionService" android:enabled="true" android:exported="true">
             <intent-filter>
                 <action android:name="top.linkora.extension.v2.BIND" />
             </intent-filter>
-            <meta-data android:name="top.linkora.provider.ID" android:value="community.sample.runtime-client" />
-            <meta-data android:name="top.linkora.provider.NAME" android:value="Sample Runtime Client Extension" />
-            <meta-data android:name="top.linkora.provider.VERSION" android:value="0.1.0" />
+            <meta-data android:name="top.linkora.provider.ID" android:value="community.hot0ri.tailscale" />
+            <meta-data android:name="top.linkora.provider.NAME" android:value="Linkora Tailscale Extension" />
+            <meta-data android:name="top.linkora.provider.VERSION" android:value="0.2.4" />
             <meta-data android:name="top.linkora.provider.PROTOCOL_MIN" android:value="2" />
             <meta-data android:name="top.linkora.provider.PROTOCOL_MAX" android:value="2" />
-            <meta-data android:name="top.linkora.provider.PROVIDES" android:value="sample.runtime-client" />
-            <meta-data android:name="top.linkora.provider.REQUIRES" android:value="sample.http.execute" />
+            <meta-data android:name="top.linkora.provider.PROVIDES" android:value="tailscale.http.expose" />
+            <meta-data android:name="top.linkora.provider.REQUIRES" android:value="runtime.http.execute.v1" />
+            <meta-data android:name="top.linkora.provider.OPEN_ACTION" android:value="dev.hot0ri.linkora.extension.tailscale.OPEN" />
         </service>
     </application>
 </manifest>
-

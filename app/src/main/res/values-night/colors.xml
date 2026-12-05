@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ts_background">#FF111318</color>
+    <color name="ts_on_background">#FFE2E2E9</color>
+    <color name="ts_surface">#FF1D1F24</color>
+    <color name="ts_surface_variant">#FF282A30</color>
+    <color name="ts_on_surface">#FFE2E2E9</color>
+    <color name="ts_on_surface_variant">#FFC4C6CF</color>
+    <color name="ts_outline">#FF44474F</color>
+    <color name="ts_primary">#FF8AB4F8</color>
+    <color name="ts_error">#FFF2B8B5</color>
+    <color name="ts_on_primary">#FF0A305F</color>
+    <color name="ts_success">#FF81C995</color>
+    <color name="ts_warning">#FFFDD663</color>
+    <color name="ts_primary_container">#FF0842A0</color>
+    <color name="ts_error_container">#FF8C1D18</color>
+    <color name="ts_on_error">#FFF9DEDC</color>
+    <color name="ts_on_primary_container">#FFD3E3FD</color>
+</resources>
