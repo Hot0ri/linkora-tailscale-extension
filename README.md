@@ -1,0 +1,40 @@
+# Linkora Extension Starter
+
+A minimal Android starter for an independently installed Linkora extension. Extensions may add substantial features such as Minecraft management, clustering, monitoring, control panels, integrations, or custom services. They are not limited to a fixed category list.
+
+This sample demonstrates:
+
+- discovery through `top.linkora.extension.v2.BIND` without a package allowlist;
+- extension execution in its own APK and Android UID;
+- opaque provided and required capabilities;
+- requesting a compatible runtime through the Linkora host broker without naming or bundling that runtime;
+- caller package and signing-certificate checks.
+
+> [!WARNING]
+> Contract v2 is a preview. Linkora can discover this provider today, and runtime interaction has passed the isolated QA POC, but the production extension SDK is not frozen. Expect changes before publishing sensitive or long-lived features.
+
+## Quick start
+
+Requirements: JDK 17 and Android SDK 37.
+
+```bash
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell monkey -p dev.example.linkora.extension.sample \
+  -c android.intent.category.LAUNCHER 1
+```
+
+Open Linkora Marketplace, then check **Installed**. This sample provides `sample.runtime-client` and requires `sample.http.execute`, which the host can resolve to the runtime starter without either package knowing the other's package name.
+
+Before distributing a fork, read [DEVELOPMENT.md](DEVELOPMENT.md) and change every `dev.example` or `community.sample` identity.
+
+## Repository layout
+
+- `app/`: independently installed sample extension APK.
+- `contract/`: small preview Android transport contract vendored for reproducible builds.
+- `catalog-entry.example.json`: unpublished Marketplace listing template.
+
+Third-party UI remains inside the extension APK. Do not ask Linkora Core to load extension DEX, Compose, native libraries, or arbitrary web content into its process.
+
+Licensed under the [MIT License](LICENSE).
+

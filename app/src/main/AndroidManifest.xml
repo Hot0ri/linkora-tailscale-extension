@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:allowBackup="false" android:label="@string/app_name">
+        <activity
+            android:name=".ProviderActivationActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".SampleExtensionService" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="top.linkora.extension.v2.BIND" />
+            </intent-filter>
+            <meta-data android:name="top.linkora.provider.ID" android:value="community.sample.runtime-client" />
+            <meta-data android:name="top.linkora.provider.NAME" android:value="Sample Runtime Client Extension" />
+            <meta-data android:name="top.linkora.provider.VERSION" android:value="0.1.0" />
+            <meta-data android:name="top.linkora.provider.PROTOCOL_MIN" android:value="2" />
+            <meta-data android:name="top.linkora.provider.PROTOCOL_MAX" android:value="2" />
+            <meta-data android:name="top.linkora.provider.PROVIDES" android:value="sample.runtime-client" />
+            <meta-data android:name="top.linkora.provider.REQUIRES" android:value="sample.http.execute" />
+        </service>
+    </application>
+</manifest>
+

@@ -1,0 +1,23 @@
+{
+  "id": "community.sample.runtime-client",
+  "name": "Sample Runtime Client Extension",
+  "type": "extension",
+  "publisher": "Your name",
+  "trust": "unverified",
+  "version": "0.1.0",
+  "versionCode": 1,
+  "contractVersion": 2,
+  "minSdk": 26,
+  "architectures": ["arm64-v8a"],
+  "capabilities": ["sample.runtime-client"],
+  "dependencies": ["sample.http.execute"],
+  "summary": "Minimal runtime-brokering extension",
+  "description": "Replace this description and every sample identity before submitting a release.",
+  "featured": false,
+  "published": false,
+  "source": {
+    "repository": "https://github.com/YOUR_ACCOUNT/YOUR_REPOSITORY",
+    "license": "MIT"
+  }
+}
+
