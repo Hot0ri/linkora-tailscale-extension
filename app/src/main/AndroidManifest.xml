@@ -42,7 +42,7 @@
             </intent-filter>
             <meta-data android:name="top.linkora.provider.ID" android:value="community.hot0ri.tailscale" />
             <meta-data android:name="top.linkora.provider.NAME" android:value="Linkora Tailscale Extension" />
-            <meta-data android:name="top.linkora.provider.VERSION" android:value="0.2.3" />
+            <meta-data android:name="top.linkora.provider.VERSION" android:value="0.2.4" />
             <meta-data android:name="top.linkora.provider.PROTOCOL_MIN" android:value="2" />
             <meta-data android:name="top.linkora.provider.PROTOCOL_MAX" android:value="2" />
             <meta-data android:name="top.linkora.provider.PROVIDES" android:value="tailscale.http.expose" />

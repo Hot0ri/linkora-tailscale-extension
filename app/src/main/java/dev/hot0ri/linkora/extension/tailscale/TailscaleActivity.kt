@@ -102,7 +102,7 @@ class TailscaleActivity : Activity() {
         }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(24))
+            setPadding(dp(20), dp(24), dp(20), dp(32))
         }
         content.addView(title("Tailscale"))
         content.addView(body("Expose a Linkora project privately to your tailnet. Only devices in your Tailscale network can open it."))
@@ -127,7 +127,7 @@ class TailscaleActivity : Activity() {
         stickyButton = primaryButton("Connect") { onStickyAction() }
         root.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(12), dp(20), dp(20))
+            setPadding(dp(20), dp(16), dp(20), dp(20))
             setBackgroundColor(color(R.color.ts_background))
             addView(stickyButton)
         })
@@ -219,7 +219,7 @@ class TailscaleActivity : Activity() {
         card.addView(authKeyInput)
         authError = errorText()
         card.addView(authError)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = buttonRow()
         val showButton = secondaryButton("Show key", R.drawable.ic_eye) { }
         showButton.setOnClickListener { toggleAuthKeyVisibility(showButton) }
         row.addView(showButton.apply {
@@ -367,7 +367,7 @@ class TailscaleActivity : Activity() {
             setOnClickListener { copyUrl() }
         }
         card.addView(urlPill)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = buttonRow()
         row.addView(secondaryButton("Copy URL", R.drawable.ic_copy) { copyUrl() }.apply {
             layoutParams = LinearLayout.LayoutParams(0, dp(56), 1f).apply { marginEnd = dp(8) }
         })
@@ -726,7 +726,7 @@ class TailscaleActivity : Activity() {
             setPadding(dp(16), dp(14), dp(16), dp(14))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(12) }
+            ).apply { topMargin = dp(16) }
             addView(TextView(this@TailscaleActivity).apply {
                 text = titleText
                 textSize = 17f
@@ -762,14 +762,14 @@ class TailscaleActivity : Activity() {
         textSize = 14f
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(color(R.color.ts_on_surface_variant))
-        setPadding(0, dp(12), 0, dp(4))
+        setPadding(0, dp(16), 0, dp(8))
     }
 
     private fun body(text: String) = TextView(this).apply {
         this.text = text
         textSize = 15f
         setTextColor(color(R.color.ts_on_surface_variant))
-        setPadding(0, dp(8), 0, dp(8))
+        setPadding(0, dp(12), 0, dp(8))
         setLineSpacing(0f, 1.25f)
     }
 
@@ -799,11 +799,22 @@ class TailscaleActivity : Activity() {
             number -> InputType.TYPE_CLASS_NUMBER
             else -> InputType.TYPE_CLASS_TEXT
         }
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = dp(4) }
         background = GradientDrawable().apply {
             cornerRadius = dp(14).toFloat()
             setColor(color(R.color.ts_surface_variant))
             setStroke(dp(1), color(R.color.ts_outline))
         }
+    }
+
+    /** Button row below an input/card: always 16dp clear of the control above. */
+    private fun buttonRow() = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = dp(16) }
     }
 
     private fun baseButton(text: String, icon: Int = 0, onClick: () -> Unit) = Button(this).apply {
@@ -840,7 +851,7 @@ class TailscaleActivity : Activity() {
             }
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(56),
-            ).apply { topMargin = dp(12) }
+            ).apply { topMargin = dp(16) }
         }
 
     private fun textButton(text: String, onClick: () -> Unit) =
@@ -850,6 +861,6 @@ class TailscaleActivity : Activity() {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(48),
-            )
+            ).apply { topMargin = dp(8) }
         }
 }

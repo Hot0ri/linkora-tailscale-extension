@@ -109,7 +109,7 @@ class TailscaleExtensionService : Service() {
         val descriptorFields = linkedMapOf(
             "id" to "community.hot0ri.tailscale",
             "name" to "Linkora Tailscale Extension",
-            "version" to "0.2.3",
+            "version" to "0.2.4",
             "protocol.min" to "2",
             "protocol.max" to "2",
             "provides" to "tailscale.http.expose",
