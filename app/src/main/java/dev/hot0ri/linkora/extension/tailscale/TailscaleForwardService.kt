@@ -48,6 +48,11 @@ class TailscaleForwardService : Service() {
             wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hot0ri:tailscale-forward")
                 .apply { setReferenceCounted(false); acquire(6 * 60 * 60 * 1000L) }
+            if (expose && (state.projectName.isBlank() || state.localPort !in 1..65535)) {
+                throw IllegalStateException(
+                    "No Linkora project supplied. Open Tailscale from a Linkora project or choose a manual project."
+                )
+            }
             val authKey = TailscaleState.authKey(this)
             val stateDirFile = File(filesDir, "tsnet")
             val hasNodeState = stateDirFile.listFiles()?.any { it.length() > 0 } == true

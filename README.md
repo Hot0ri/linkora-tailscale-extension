@@ -90,3 +90,20 @@ local project through both the MagicDNS name and the 100.x address.
 Third-party UI remains inside the extension APK. Do not ask Linkora Core to load extension DEX, Compose, native libraries, or arbitrary web content into its process.
 
 Licensed under the [MIT License](LICENSE).
+
+
+## Dynamic project
+
+The project shown is supplied by Linkora, not hardcoded. When Linkora opens
+the extension it can pass `projectId`, `projectName`, and `localPort` as
+activity extras (aliases `id`, `name`/`title`, `port`, and a runtime `url`
+are also accepted), or the same fields in `createRuntimeRequest` /
+`acceptRuntimeResult` wire maps. The UI, status, and API responses update
+when a different project is supplied, including through `onNewIntent` while
+the screen is already open. Manual name/port is an Advanced fallback only
+when no Linkora project was supplied.
+
+Contract v2 has no project-list/enumeration method, so the extension cannot
+list every Linkora project by itself. The picker shows the one project the
+host supplied and can refresh it; a host `listProjects` contract field is
+the missing piece for a full multi-project picker.

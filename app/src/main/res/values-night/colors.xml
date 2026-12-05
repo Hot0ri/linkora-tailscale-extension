@@ -10,4 +10,10 @@
     <color name="ts_primary">#FF8AB4F8</color>
     <color name="ts_error">#FFF2B8B5</color>
     <color name="ts_on_primary">#FF0A305F</color>
+    <color name="ts_success">#FF81C995</color>
+    <color name="ts_warning">#FFFDD663</color>
+    <color name="ts_primary_container">#FF0842A0</color>
+    <color name="ts_error_container">#FF8C1D18</color>
+    <color name="ts_on_error">#FFF9DEDC</color>
+    <color name="ts_on_primary_container">#FFD3E3FD</color>
 </resources>

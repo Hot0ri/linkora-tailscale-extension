@@ -28,11 +28,17 @@ class SmokeActivity : Activity() {
                 check(descriptor["id"] == "community.hot0ri.tailscale") { "descriptor id mismatch: $descriptor" }
                 check(descriptor["provides"] == "tailscale.http.expose") { "provides mismatch: $descriptor" }
                 check(descriptor["requires"] == "runtime.http.execute.v1") { "requires mismatch: $descriptor" }
+                val suppliedName = intent?.getStringExtra("projectName")
+                    ?.takeIf { it.isNotBlank() } ?: "Dynamic Test Project"
+                val suppliedPort = intent?.getIntExtra("localPort", 8899)
+                    ?.takeIf { it in 1..65535 } ?: 8899
+                val suppliedId = intent?.getStringExtra("projectId")
+                    ?.takeIf { it.isNotBlank() } ?: "dynamic-test-project"
                 val request = LinkoraWire.encode(
                     linkedMapOf(
-                        "projectId" to "smoke-project",
-                        "projectName" to "Smoke Project",
-                        "localPort" to "8787",
+                        "projectId" to suppliedId,
+                        "projectName" to suppliedName,
+                        "localPort" to suppliedPort.toString(),
                         "message" to "release-smoke",
                     ),
                 )
@@ -40,10 +46,13 @@ class SmokeActivity : Activity() {
                 check(result["requiredCapability"] == "runtime.http.execute.v1") {
                     "requiredCapability mismatch: $result"
                 }
-                check(result["projectId"] == "smoke-project") { "projectId mismatch: $result" }
+                check(result["projectId"] == suppliedId) { "projectId mismatch: $result" }
+                check(result["projectName"] == suppliedName) { "projectName mismatch: $result" }
+                check(result["localPort"] == suppliedPort.toString()) { "localPort mismatch: $result" }
                 val pass = "LINKORA_SMOKE_PASS descriptor=${descriptor["id"]} " +
                     "version=${descriptor["version"]} provides=${descriptor["provides"]} " +
-                    "requires=${descriptor["requires"]} status=${result["tailscale.status"]}"
+                    "requires=${descriptor["requires"]} status=${result["tailscale.status"]} " +
+                    "project=${result["projectName"]}:${result["localPort"]}"
                 Log.i(TAG, pass)
                 output.text = pass
             } catch (error: Throwable) {

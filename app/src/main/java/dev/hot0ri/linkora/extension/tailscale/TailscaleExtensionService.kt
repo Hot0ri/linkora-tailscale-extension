@@ -21,19 +21,27 @@ class TailscaleExtensionService : Service() {
             LinkoraHostVerifier.enforce(this@TailscaleExtensionService)
             val fields = LinkoraWire.decode(request)
             val state = TailscaleState.snapshot(this@TailscaleExtensionService)
-            val projectId = fields["projectId"]?.takeIf { it.isNotBlank() }
-                ?: state.projectId.ifBlank { "tailscale-owned-project" }
-            val projectName = fields["projectName"]?.takeIf { it.isNotBlank() } ?: state.projectName
-            val localPort = fields["localPort"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: state.localPort
-            TailscaleState.saveSelection(
-                this@TailscaleExtensionService, projectName, projectId, localPort, state.deviceHostname
-            )
+            val supplied = listOf("projectId", "projectName", "localPort", "port", "url", "runtimeUrl")
+                .any { !fields[it].isNullOrBlank() }
+            val projectId = fields["projectId"]?.takeIf { it.isNotBlank() } ?: state.projectId
+            val projectName = fields["projectName"]?.takeIf { it.isNotBlank() }
+                ?: fields["name"]?.takeIf { it.isNotBlank() } ?: state.projectName
+            val localPort = fields["localPort"]?.toIntOrNull()?.takeIf { it in 1..65535 }
+                ?: fields["port"]?.toIntOrNull()?.takeIf { it in 1..65535 }
+                ?: parsePort(fields["url"]) ?: parsePort(fields["runtimeUrl"]) ?: state.localPort
+            if (supplied) {
+                TailscaleState.saveSelection(
+                    this@TailscaleExtensionService, projectName, projectId, localPort,
+                    state.deviceHostname, source = TailscaleState.SOURCE_LINKORA,
+                )
+            }
             return LinkoraWire.encode(
                 linkedMapOf(
                     "requiredCapability" to REQUIRED_CAPABILITY,
                     "projectId" to projectId,
                     "projectName" to projectName,
                     "localPort" to localPort.toString(),
+                    "projectSource" to if (supplied) TailscaleState.SOURCE_LINKORA else state.projectSource,
                     "message" to fields["message"].orEmpty().take(256),
                     "extensionUid" to Process.myUid().toString(),
                     "tailscale.status" to state.status,
@@ -48,13 +56,20 @@ class TailscaleExtensionService : Service() {
             val fields = LinkoraWire.decode(result)
             val sessionId = fields["sessionId"].orEmpty()
             val state = TailscaleState.snapshot(this@TailscaleExtensionService)
+            val supplied = listOf("projectId", "projectName", "localPort", "port", "url", "runtimeUrl")
+                .any { !fields[it].isNullOrBlank() }
             val projectId = fields["projectId"]?.takeIf { it.isNotBlank() } ?: state.projectId
-            val projectName = fields["projectName"]?.takeIf { it.isNotBlank() } ?: state.projectName
+            val projectName = fields["projectName"]?.takeIf { it.isNotBlank() }
+                ?: fields["name"]?.takeIf { it.isNotBlank() } ?: state.projectName
             val localPort = fields["localPort"]?.toIntOrNull()?.takeIf { it in 1..65535 }
-                ?: parsePort(fields["url"]) ?: state.localPort
-            TailscaleState.saveSelection(
-                this@TailscaleExtensionService, projectName, projectId, localPort, state.deviceHostname
-            )
+                ?: fields["port"]?.toIntOrNull()?.takeIf { it in 1..65535 }
+                ?: parsePort(fields["url"]) ?: parsePort(fields["runtimeUrl"]) ?: state.localPort
+            if (supplied) {
+                TailscaleState.saveSelection(
+                    this@TailscaleExtensionService, projectName, projectId, localPort,
+                    state.deviceHostname, source = TailscaleState.SOURCE_LINKORA,
+                )
+            }
             // Contract v2 has no status/hostname method. These extra wire fields
             // are the closest available surface; Core may ignore unknown keys.
             val latest = TailscaleState.snapshot(this@TailscaleExtensionService)
@@ -94,7 +109,7 @@ class TailscaleExtensionService : Service() {
         val descriptorFields = linkedMapOf(
             "id" to "community.hot0ri.tailscale",
             "name" to "Linkora Tailscale Extension",
-            "version" to "0.2.2",
+            "version" to "0.2.3",
             "protocol.min" to "2",
             "protocol.max" to "2",
             "provides" to "tailscale.http.expose",

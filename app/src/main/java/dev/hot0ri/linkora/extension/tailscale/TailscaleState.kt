@@ -14,43 +14,78 @@ import javax.crypto.spec.GCMParameterSpec
 /** Extension-private state. The auth key is AES-GCM encrypted with an Android Keystore key. */
 object TailscaleState {
     private const val PREFS = "tailscale_extension_private"
+    const val SOURCE_LINKORA = "linkora"
+    const val SOURCE_MANUAL = "manual"
     private const val KEY_ALIAS = "hot0ri_tailscale_auth_key"
 
     data class Snapshot(
         val status: String = "disconnected",
         val hostname: String = "",
         val url: String = "",
-        val projectName: String = "Linkora project",
+        val projectName: String = "",
         val projectId: String = "",
-        val localPort: Int = 8787,
+        val localPort: Int = 0,
         val deviceHostname: String = "linkora-phone",
         val message: String = "",
         val hasAuthKey: Boolean = false,
+        val projectSource: String = "",
     )
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    fun migrateLegacy(context: Context) {
+        val p = prefs(context)
+        val storedName = p.getString("projectName", "") ?: ""
+        val storedSource = p.getString("projectSource", "") ?: ""
+        if (storedSource.isBlank() && storedName == "Smoke Project") {
+            p.edit()
+                .putString("status", "disconnected")
+                .putString("hostname", "")
+                .putString("url", "")
+                .putString("projectName", "")
+                .putString("projectId", "")
+                .putInt("localPort", 0)
+                .putString("projectSource", "")
+                .apply()
+        }
+    }
+
     fun snapshot(context: Context): Snapshot {
         val p = prefs(context)
+        val storedName = p.getString("projectName", "") ?: ""
+        val storedSource = p.getString("projectSource", "") ?: ""
+        // Legacy smoke/manual defaults were persisted as if they were a real
+        // Linkora project. Treat them as no supplied project.
+        val legacySmoke = storedSource.isBlank() && storedName == "Smoke Project"
+        val storedStatus = p.getString("status", "disconnected") ?: "disconnected"
         return Snapshot(
-            status = p.getString("status", "disconnected") ?: "disconnected",
-            hostname = p.getString("hostname", "") ?: "",
-            url = p.getString("url", "") ?: "",
-            projectName = p.getString("projectName", "Linkora project") ?: "Linkora project",
-            projectId = p.getString("projectId", "") ?: "",
-            localPort = p.getInt("localPort", 8787),
+            status = if (legacySmoke && storedStatus == "exposed") "disconnected" else storedStatus,
+            hostname = if (legacySmoke) "" else p.getString("hostname", "") ?: "",
+            url = if (legacySmoke) "" else p.getString("url", "") ?: "",
+            projectName = if (legacySmoke) "" else storedName,
+            projectId = if (legacySmoke) "" else p.getString("projectId", "") ?: "",
+            localPort = if (legacySmoke) 0 else p.getInt("localPort", 0),
             deviceHostname = p.getString("deviceHostname", "linkora-phone") ?: "linkora-phone",
             message = p.getString("message", "") ?: "",
             hasAuthKey = !p.getString("authKeyCipher", null).isNullOrBlank(),
+            projectSource = if (legacySmoke) "" else storedSource,
         )
     }
 
-    fun saveSelection(context: Context, projectName: String, projectId: String, localPort: Int, deviceHostname: String) {
+    fun saveSelection(
+        context: Context,
+        projectName: String,
+        projectId: String,
+        localPort: Int,
+        deviceHostname: String,
+        source: String = snapshot(context).projectSource,
+    ) {
         prefs(context).edit()
-            .putString("projectName", projectName.trim().ifBlank { "Linkora project" })
+            .putString("projectName", projectName.trim())
             .putString("projectId", projectId.trim())
-            .putInt("localPort", localPort.coerceIn(1, 65535))
+            .putInt("localPort", if (localPort in 1..65535) localPort else 0)
+            .putString("projectSource", source)
             .putString("deviceHostname", sanitizeHostname(deviceHostname))
             .apply()
     }
