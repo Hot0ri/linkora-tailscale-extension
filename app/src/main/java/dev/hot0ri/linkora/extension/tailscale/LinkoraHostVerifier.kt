@@ -20,7 +20,12 @@ object LinkoraHostVerifier {
         val pins = context.getString(R.string.linkora_host_signer_sha256)
             .split(',').map(String::trim).filter(String::isNotEmpty).map(String::lowercase).toSet()
         val debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (pins.any { !it.matches(Regex("[0-9a-f]{64}")) }) {
+            throw SecurityException("Linkora host signer pin is malformed.")
+        }
         if (pins.isEmpty()) {
+            // Fail closed outside debug. Debug builds may use the known local
+            // Linkora packages so QA hosts without a release pin still work.
             if (!debuggable || callers.none(debugHostPackages::contains)) {
                 throw SecurityException("Release builds require a Linkora host signer pin.")
             }

@@ -36,9 +36,29 @@ HOT0RI_RELEASE_KEYSTORE_PASSWORD=... \
 ./gradlew :app:assembleRelease
 ```
 
-Open Linkora Marketplace, then check **Installed**. This extension provides `tailscale.http.expose` and currently requires `sample.http.execute`.
+Open Linkora Marketplace, then check **Installed**. This extension provides `tailscale.http.expose` and requires `runtime.http.execute.v1` (stable production capability, following the starter convention `runtime.<kind>.execute.v1`).
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for the extension contract notes.
+
+## Release host-signer pin and smoke test
+
+Release builds pin the Linkora host signer in
+`app/src/release/res/values/strings.xml` (`a892cfeaaf6c5e2cdf1f80d4d522af3364fb23985d5bf456400ad9aa1a2c8ea2`), derived with
+`apksigner verify --print-certs` from the installed `top.linkora.mobile`
+v0.7.0 on the test phone. Its certificate DN is `CN=Android Debug`, and
+`top.linkora.mobile.pccontrolqa` uses the same signer. Rotate the pin when
+Linkora ships with a production release signer. Release calls fail closed if
+the pin is missing, malformed, or does not match the caller. Debug builds
+leave the pin empty and allow the known local Linkora packages.
+
+`scripts/release-smoke-test.sh` builds the signed release APK, installs it,
+then builds and installs the `smoke/` harness signed with the Linkora host
+keystore (`~/.android/debug.keystore` by default, override with
+`LINKORA_HOST_KEYSTORE`). The harness binds through
+`top.linkora.extension.v2.BIND`, calls `descriptor()` and one
+`createRuntimeRequest()`, and logs `LINKORA_SMOKE_PASS` only if the
+descriptor and required capability match. It is a host-signer harness, not
+Linkora Core itself; driving the Linkora UI still requires an unlocked phone.
 
 ## Repository layout
 
@@ -46,6 +66,8 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for the extension contract notes.
 - `go/tsnetbridge/`: Go tsnet bridge bound with gomobile into `app/libs/tsnetbridge.aar` (generated, not committed).
 - `scripts/build-tsnet-aar.sh`: builds the tsnet AAR.
 - `contract/`: small preview Android transport contract vendored for reproducible builds.
+- `smoke/`: host-signer release smoke-test harness (not shipped in the extension APK).
+- `scripts/release-smoke-test.sh`: release bind/request smoke test.
 - `catalog-entry.example.json`: Marketplace listing template.
 
 Third-party UI remains inside the extension APK. Do not ask Linkora Core to load extension DEX, Compose, native libraries, or arbitrary web content into its process.

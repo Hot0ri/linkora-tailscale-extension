@@ -6,5 +6,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "LinkoraTailscaleExtension"
-include(":app", ":contract")
+include(":app", ":contract", ":smoke")
 

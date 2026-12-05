@@ -90,11 +90,11 @@ class TailscaleExtensionService : Service() {
     }
 
     private companion object {
-        const val REQUIRED_CAPABILITY = "sample.http.execute"
+        const val REQUIRED_CAPABILITY = "runtime.http.execute.v1"
         val descriptorFields = linkedMapOf(
             "id" to "community.hot0ri.tailscale",
             "name" to "Linkora Tailscale Extension",
-            "version" to "0.2.0",
+            "version" to "0.2.1",
             "protocol.min" to "2",
             "protocol.max" to "2",
             "provides" to "tailscale.http.expose",
